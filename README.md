@@ -69,8 +69,8 @@
 2. Laravel Sailのインストール
    プロジェクト作成後、contact-form-app ディレクトリに移動し、Laravel Sailをインストールします。
     - **プロジェクトディレクトリに移動**
+      `cd contact-form-app`
 
-    `cd contact-form-app`
     - **Laravel Sailをインストール**
 
     ```
@@ -165,15 +165,15 @@
        以下のリポジトリをクローンし、resourcesディレクトリを丸ごと入れ替えます。
        git clone https://github.com/coachtech-prepared-file/Preparedblade-ConfirmationTest-ContactForm.git
 
-    入れ替え手順:
-    ① Finderでプロジェクトフォルダを開きます。
-    open .
-    ② プロジェクト内の`resources`フォルダを削除します。
-    ③ クローンしたリポジトリ内の`resources`フォルダをプロジェクト直下にコピーします。
+        入れ替え手順:
+        ① Finderでプロジェクトフォルダを開きます。
+        open .
+        ② プロジェクト内の`resources`フォルダを削除します。
+        ③ クローンしたリポジトリ内の`resources`フォルダをプロジェクト直下にコピーします。
 
-    ※コマンド操作に慣れている場合は`rm -rf`と`cp -r`でも可能ですが、誤削除を防ぐためFinderでの操作を推奨します。6. Vite開発サーバーの起動
-    `sail npm run dev`
-    注意: `sail npm run dev`は実行したままにしておく必要があります。
+        ※コマンド操作に慣れている場合は`rm -rf`と`cp -r`でも可能ですが、誤削除を防ぐためFinderでの操作を推奨します。6. Vite開発サーバーの起動
+        `sail npm run dev`
+        注意: `sail npm run dev`は実行したままにしておく必要があります。
 
 5. phpMyAdminの追加
    `compose.yaml`を開き、mysql サービスの後に以下の設定を追加してください。
@@ -219,6 +219,14 @@
     ※既存のデータベースをリセットしたい場合は以下を実行してください。
     `sail artisan migrate:fresh --seed`
 
+## プロジェクト設定
+
+本プロジェクトでは、日本国内での利用を想定し `config/app.php` にて以下の設定を行っています。
+
+- **タイムゾーン**: `Asia/Tokyo`（日本標準時）
+- **言語（ロケール）**: `ja`（日本語）
+- **Fakerロケール**: `ja_JP`（テストデータ生成時の日本語対応）
+
 ## 使用技術
 
 - **PHP 8.2 / Laravel 10.x**: メインの開発言語とフレームワーク
@@ -232,5 +240,6 @@
 
 // 実装後記入
 
-**開発環境URL:**http://localhost
-**作成者：**乾 華菜
+**開発環境URL**: http://localhost
+
+**作成者**:乾 華菜
