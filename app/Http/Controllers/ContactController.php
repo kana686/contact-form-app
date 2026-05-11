@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Tag;
+use Illuminate\Http\Request;
+
+class ContactController extends Controller
+{
+    public function index()
+    {
+        $categories = Category::all();
+        $tags = Tag::all();
+
+        return view('contact.index', compact('categories', 'tags'));
+    }
+
+    public function confirm(Request $request)
+    {
+        // バリデーション実装後に編集
+        $validated = $request->all();
+        $category = Category::find($request->category_id);
+        $tags = Tag::whereIn('id', $request->tag_ids ?? [])->get();
+
+        return view('contact.confirm', compact('validated', 'category', 'tags'));
+    }
+
+    public function store(Request $request)
+    {
+        // DB保存ロジック実装後に編集
+        return redirect()->route('contact.thanks');
+    }
+
+    public function thanks()
+    {
+        return view('contact.thanks');
+    }
+}
