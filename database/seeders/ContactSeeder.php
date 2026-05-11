@@ -8,9 +8,6 @@ use Illuminate\Database\Seeder;
 
 class ContactSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         Contact::factory(20)->create()->each(function ($contact) {
