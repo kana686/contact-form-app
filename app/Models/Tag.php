@@ -15,6 +15,6 @@ class Tag extends Model
 
     public function contacts()
     {
-        return $this->belongsToMany(Contact::class);
+        return $this->belongsToMany(Contact::class)->withTimestamps();
     }
 }
