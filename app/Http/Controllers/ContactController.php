@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreContactRequest;
 use App\Models\Category;
 use App\Models\Tag;
-use Illuminate\Http\Request;
 
 class ContactController extends Controller
 {
@@ -16,17 +16,16 @@ class ContactController extends Controller
         return view('contact.index', compact('categories', 'tags'));
     }
 
-    public function confirm(Request $request)
+    public function confirm(StoreContactRequest $request)
     {
-        // バリデーション実装後に編集
-        $validated = $request->all();
+        $validated = $request->validated();
         $category = Category::find($request->category_id);
         $tags = Tag::whereIn('id', $request->tag_ids ?? [])->get();
 
         return view('contact.confirm', compact('validated', 'category', 'tags'));
     }
 
-    public function store(Request $request)
+    public function store(StoreContactRequest $request)
     {
         // DB保存ロジック実装後に編集
         return redirect()->route('contact.thanks');
