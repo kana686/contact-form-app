@@ -2,15 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\IndexContactRequest;
 use App\Models\Category;
 use App\Models\Contact;
 
 class AdminController extends Controller
 {
-    public function index()
+    public function index(IndexContactRequest $request)
     {
         $categories = Category::all();
-        $contacts = Contact::with(['category', 'tags'])->paginate(7);
+
+        $query = Contact::with(['category', 'tags']);
+
+        if ($request->filled('keyword')) {
+            $keyword = $request->keyword;
+            $query->where(function ($q) use ($keyword) {
+                $q->where('first_name', 'like', "%{$keyword}%")
+                    ->orWhere('last_name', 'like', "%{$keyword}%")
+                    ->orWhere('email', 'like', "%{$keyword}%");
+            });
+        }
+
+        if ($request->filled('gender') && $request->gender !== '0') {
+            $query->where('gender', $request->gender);
+        }
+
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        if ($request->filled('date')) {
+            $query->whereDate('created_at', $request->date);
+        }
+
+        $contacts = $query->paginate(7);
 
         return view('admin.index', compact('categories', 'contacts'));
     }
