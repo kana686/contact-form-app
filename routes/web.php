@@ -13,6 +13,11 @@ Route::get('/thanks', [ContactController::class, 'thanks'])->name('contact.thank
 Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('index');
 
+    Route::prefix('contacts')->group(function () {
+        Route::get('/{contact}', [AdminController::class, 'show'])->name('show');
+        Route::delete('/{contact}', [AdminController::class, 'destroy'])->name('destroy');
+    });
+
     Route::prefix('tags')->name('tags.')->group(function () {
         Route::post('/', [TagController::class, 'store'])->name('store');
         Route::get('/{tag}/edit', [TagController::class, 'edit'])->name('edit');
