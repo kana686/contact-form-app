@@ -3,20 +3,24 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\IndexContactRequest;
+use App\Http\Requests\Api\V1\StoreContactRequest;
+use App\Http\Requests\Api\V1\UpdateContactRequest;
 use App\Http\Resources\Api\V1\ContactResource;
 use App\Models\Contact;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ContactController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(IndexContactRequest $request): AnonymousResourceCollection
     {
+        $validated = $request->validated();
+
         $query = Contact::with(['category', 'tags']);
 
-        if ($request->filled('keyword')) {
-            $keyword = $request->keyword;
+        if (! empty($validated['keyword'])) {
+            $keyword = $validated['keyword'];
             $query->where(function ($q) use ($keyword) {
                 $q->where('first_name', 'like', "%{$keyword}%")
                     ->orWhere('last_name', 'like', "%{$keyword}%")
@@ -24,36 +28,33 @@ class ContactController extends Controller
             });
         }
 
-        if ($request->filled('gender')) {
-            $query->where('gender', $request->gender);
+        if (! empty($validated['gender'])) {
+            $query->where('gender', $validated['gender']);
         }
 
-        if ($request->filled('category_id')) {
-            $query->where('category_id', $request->category_id);
+        if (! empty($validated['category_id'])) {
+            $query->where('category_id', $validated['category_id']);
         }
 
-        if ($request->filled('date')) {
-            $query->whereDate('created_at', $request->date);
+        if (! empty($validated['date'])) {
+            $query->whereDate('created_at', $validated['date']);
         }
 
-        $perPage = $request->integer('per_page', 20);
-        if ($perPage > 100) {
-            $perPage = 100;
-        }
+        $perPage = $validated['per_page'] ?? 20;
 
         $contacts = $query->latest()->paginate($perPage);
 
         return ContactResource::collection($contacts);
     }
 
-    public function store(Request $request): ContactResource
+    public function store(StoreContactRequest $request): ContactResource
     {
-        $validated = $request->all();
+        $validated = $request->validated();
 
         $contact = Contact::create($validated);
 
-        if ($request->filled('tag_ids')) {
-            $contact->tags()->attach($request->tag_ids);
+        if (! empty($validated['tag_ids'])) {
+            $contact->tags()->attach($validated['tag_ids']);
         }
 
         $contact->load(['category', 'tags']);
@@ -71,14 +72,14 @@ class ContactController extends Controller
         return new ContactResource($contact);
     }
 
-    public function update(Request $request, Contact $contact): ContactResource
+    public function update(UpdateContactRequest $request, Contact $contact): ContactResource
     {
-        $validated = $request->all();
+        $validated = $request->validated();
 
         $contact->update($validated);
 
-        if ($request->has('tag_ids')) {
-            $contact->tags()->sync($request->tag_ids);
+        if (isset($validated['tag_ids'])) {
+            $contact->tags()->sync($validated['tag_ids']);
         }
 
         $contact->load(['category', 'tags']);
