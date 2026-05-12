@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreContactRequest;
 use App\Models\Category;
+use App\Models\Contact;
 use App\Models\Tag;
 
 class ContactController extends Controller
@@ -27,7 +28,13 @@ class ContactController extends Controller
 
     public function store(StoreContactRequest $request)
     {
-        // DB保存ロジック実装後に編集
+        $validated = $request->validated();
+        $contact = Contact::create($validated);
+
+        if ($request->has('tag_ids')) {
+            $contact->tags()->attach($request->tag_ids);
+        }
+
         return redirect()->route('contact.thanks');
     }
 
