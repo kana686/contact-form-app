@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Http\Requests\IndexContactRequest;
 use App\Models\Category;
 use App\Models\Contact;
+use App\Models\Tag;
 
 class AdminController extends Controller
 {
     public function index(IndexContactRequest $request)
     {
         $categories = Category::all();
+        $tags = Tag::all();
 
         $query = Contact::with(['category', 'tags']);
 
@@ -37,6 +39,6 @@ class AdminController extends Controller
 
         $contacts = $query->paginate(7);
 
-        return view('admin.index', compact('categories', 'contacts'));
+        return view('admin.index', compact('categories', 'contacts', 'tags'));
     }
 }
