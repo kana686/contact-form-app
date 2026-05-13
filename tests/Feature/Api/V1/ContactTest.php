@@ -4,7 +4,6 @@ namespace Tests\Feature\Api\V1;
 
 use App\Models\Category;
 use App\Models\Contact;
-use Database\Seeders\CategorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,9 +11,14 @@ class ContactTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+    }
+
     public function test_api_contacts_flow(): void
     {
-        $this->seed(CategorySeeder::class);
         $category = Category::first();
 
         $contact = Contact::create([
@@ -27,9 +31,6 @@ class ContactTest extends TestCase
             'address' => '住所',
             'detail' => '詳細',
         ]);
-
-        $category = Category::first();
-        $contact = Contact::factory()->create(['category_id' => $category->id]);
 
         $this->getJson('/api/v1/contacts')->assertStatus(200);
 
