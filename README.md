@@ -68,13 +68,13 @@
         -w /var/www/html \
         -e COMPOSER_CACHE_DIR=/tmp/composer_cache \
         laravelsail/php82-composer:latest \
-        composer create-project laravel/laravel:^10.0 プロジェクト名(例：contact-form-app)
+        composer create-project laravel/laravel:^10.0
     ```
 
 2. Laravel Sailのインストール
    プロジェクト作成後、contact-form-app ディレクトリに移動し、Laravel Sailをインストールします。
     - **プロジェクトディレクトリに移動**
-      `cd contact-form-app`
+      `cd contact-form-app` (クローンした場合は不要)
 
     - **Laravel Sailをインストール**
 
@@ -118,7 +118,13 @@
     ```
 
 3. `.env`ファイルの設定
-   `.env`ファイルを開き、データベース接続情報が以下と一致していることを確認します。
+   `.env`を作成します。
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    `.env`ファイルを開き、データベース接続情報が以下と一致していることを確認します。
 
     ```
     DB_CONNECTION=mysql
@@ -282,7 +288,7 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
-        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>cd
     </php>
     ```
 
