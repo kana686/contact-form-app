@@ -46,4 +46,23 @@ class ContactService
             fclose($file);
         };
     }
+
+    public function getAdminIndexData($request, int $perPage = 7)
+    {
+        return [
+            'categories' => Category::all(),
+            'tags' => Tag::all(),
+            'contacts' => Contact::with(['category', 'tags'])
+                ->search($request)
+                ->paginate($perPage),
+        ];
+    }
+
+    public function getFormData()
+    {
+        return [
+            'categories' => Category::all(),
+            'tags' => Tag::all(),
+        ];
+    }
 }

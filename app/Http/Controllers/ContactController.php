@@ -4,9 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ExportContactRequest;
 use App\Http\Requests\StoreContactRequest;
-use App\Models\Category;
 use App\Models\Contact;
-use App\Models\Tag;
 use App\Services\ContactService;
 
 class ContactController extends Controller
@@ -20,10 +18,9 @@ class ContactController extends Controller
 
     public function index()
     {
-        $categories = Category::all();
-        $tags = Tag::all();
+        $formData = $this->contactService->getFormData();
 
-        return view('contact.index', compact('categories', 'tags'));
+        return view('contact.index', $formData);
     }
 
     public function confirm(StoreContactRequest $request)
