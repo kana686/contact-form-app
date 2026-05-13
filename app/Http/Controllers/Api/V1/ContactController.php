@@ -47,7 +47,7 @@ class ContactController extends Controller
         return ContactResource::collection($contacts);
     }
 
-    public function store(StoreContactRequest $request): ContactResource
+    public function store(StoreContactRequest $request): JsonResponse
     {
         $validated = $request->validated();
 
@@ -59,10 +59,10 @@ class ContactController extends Controller
 
         $contact->load(['category', 'tags']);
 
-        $resource = new ContactResource($contact);
-        $resource->additional(['status' => 201]);
-
-        return $resource;
+        return (new ContactResource($contact))
+            ->additional(['status' => 201])
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function show(Contact $contact): ContactResource
