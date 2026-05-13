@@ -6,9 +6,14 @@ use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ContactController::class, 'index'])->name('contact.index');
-Route::post('/contacts/confirm', [ContactController::class, 'confirm'])->name('contact.confirm');
-Route::post('/contacts', [ContactController::class, 'store'])->name('contact.store');
 Route::get('/thanks', [ContactController::class, 'thanks'])->name('contact.thanks');
+
+Route::prefix('contacts')->name('contact.')->group(function () {
+    Route::post('/confirm', [ContactController::class, 'confirm'])->name('contact.confirm');
+    Route::post('/', [ContactController::class, 'store'])->name('contact.store');
+
+    Route::get('/export', [ContactController::class, 'export'])->name('export')->middleware('auth');
+});
 
 Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('index');
