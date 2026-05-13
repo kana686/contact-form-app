@@ -42,7 +42,12 @@
     - 管理画面への遷移
 - **ログアウト**
     - セッション破棄・ログアウト機能
-- **公開API**：（応用）実装後記入
+- **公開API**：
+    - お問い合わせ一覧取得
+    - お問い合わせ詳細取得
+    - お問い合わせ登録
+    - お問い合わせ更新
+    - お問い合わせ削除
 
 ## ER図
 
@@ -230,15 +235,25 @@
 ## 使用技術
 
 - **PHP 8.2 / Laravel 10.x**: メインの開発言語とフレームワーク
+- **Laravel Service Layer**:WEB・API間でのビジネスロジック共通化
+- **Laravel Fortify**: バックエンドの認証ロジック（登録・ログイン・ログアウト）を担当
+- **Laravel Lang**: エラーメッセージやバリデーション項目の日本語化対応
 - **Nginx**: Webサーバー（ブラウザからのリクエスト受付）
 - **MySQL 8.0 / phpMyAdmin**: データベースと管理ツール
 - **Docker / Laravel Sail**: 開発環境の構築・実行
 - **Tailwind CSS / Vite / Alpine.js**: フロントエンド開発ツール
 - **Laravel Pint**: コードスタイル校正
+- **API Resources (JsonResource)**:APIレスポンスのデータ構造定義および変換
 
 ## APIエンドポイント一覧
 
-// 実装後記入
+| HTTPメソッド | URI                        | 説明                                           | 認証 |
+| :----------- | :------------------------- | :--------------------------------------------- | :--- |
+| GET          | /api/v1/contacts           | お問い合わせ一覧（検索・ページネーション付き） | 不要 |
+| GET          | /api/v1/contacts/{contact} | お問い合わせ詳細（カテゴリ・タグ含む）         | 不要 |
+| POST         | /api/v1/contacts           | お問い合わせ新規作成                           | 不要 |
+| PUT          | /api/v1/contacts/{contact} | お問い合わせ更新                               | 不要 |
+| DELETE       | /api/v1/contacts/{contact} | お問い合わせ削除                               | 不要 |
 
 **開発環境URL**: http://localhost
 
