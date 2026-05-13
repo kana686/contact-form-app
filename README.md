@@ -61,7 +61,7 @@
     以下のDockerコマンドを実行して、Laravel 10.xを明示的に指定してプロジェクトを作成します。
     - **Laravel 10.x を指定してプロジェクトを作成**
 
-    ```
+    ```bash
     docker run --rm \
         -u "$(id -u):$(id -g)" \
         -v "$(pwd):/var/www/html" \
@@ -78,7 +78,7 @@
 
     - **Laravel Sailをインストール**
 
-    ```
+    ```bash
     docker run --rm \
         -u "$(id -u):$(id -g)" \
         -v "$(pwd):/var/www/html" \
@@ -90,7 +90,7 @@
 
     - **Sailの設定ファイルをパブリッシュ（MySQLを選択）**
 
-    ```
+    ```bash
     docker run --rm \
         -u "$(id -u):$(id -g)" \
         -v "$(pwd):/var/www/html" \
@@ -140,7 +140,7 @@
 
     2. Tailwind CSSのインストール
 
-    ```
+    ```bash
     sail npm install -D tailwindcss@^3.4.0 postcss autoprefixer
     sail npm install alpinejs
     ```
@@ -180,7 +180,40 @@
         `sail npm run dev`
         注意: `sail npm run dev`は実行したままにしておく必要があります。
 
-5. phpMyAdminの追加
+    6. 言語設定（日本語化）の適用（クローン後そのまま利用可）
+       バリデーションメッセージなどを日本語にするための設定です。
+        1. config/app.php の修正
+
+        ```
+        'timezone' => 'Asia/Tokyo',
+        'locale' => 'ja',
+        ```
+
+        2. 言語ファイルの設置
+           `lang/ja.json`および`lang/ja/`ディレクトリに必要な日本語定義ファイルを配置してください。
+
+5. Fortifyのセットアップ
+   管理画面の認証機能を有効にするため、Fortifyをインストール・設定します。
+    1. Fortifyのインストール
+
+    ```bash
+    sail composer require laravel/fortify
+    ```
+
+    2. 設定ファイルのパブリッシュ
+
+    ```bash
+    sail artisan fortify:init
+    ```
+
+    3. Providerの登録
+       `config/app.php`の`providers`配列に以下を追加します。
+
+    ```
+    App\Providers\FortifyServiceProvider::class,
+    ```
+
+6. phpMyAdminの追加
    `compose.yaml`を開き、mysql サービスの後に以下の設定を追加してください。
 
     `compose.yaml`に追加する内容:
@@ -200,7 +233,7 @@
                 - mysql
     ```
 
-6. Sailの起動とエイリアス設定
+7. Sailの起動とエイリアス設定
     - **Sailをバックグラウンドで起動**
       `./vendor/bin/sail up -d`
 
@@ -213,16 +246,52 @@
     - **シェルを再起動するか、新しいターミナルを開いてエイリアスを有効にする**
       `exec $SHELL`
 
-7. アプリケーションキーの生成
+8. アプリケーションキーの生成
    ルートで以下のコマンドを実行する
    `sail artisan key:generate`
 
-8. データベースのマイグレーションと初期データの投入
+9. データベースのマイグレーションと初期データの投入
    以下のコマンドでテーブルを作成し、初期データを投入します。
    `sail artisan migrate --seed`
 
     ※既存のデータベースをリセットしたい場合は以下を実行してください。
     `sail artisan migrate:fresh --seed`
+
+10. テスト環境のセットアップ
+    1. `.phpunit.xml `の設定
+
+    ```
+    <!-- 変更前 -->
+    <env name="DB_DATABASE" value="testing"/>
+
+    <!-- 変更後 -->
+    <env name="DB_CONNECTION" value="sqlite"/>   <!-- ← この行を追加 -->
+    <env name="DB_DATABASE" value=":memory:"/>   <!-- ← 値を変更 -->
+    ```
+
+    修正後の <php> セクション全体
+
+    ```
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="CACHE_DRIVER" value="array"/>
+        <env name="DB_CONNECTION" value="sqlite"/>   <!-- ← 追加 -->
+        <env name="DB_DATABASE" value=":memory:"/>   <!-- ← 値を変更 -->
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+    </php>
+    ```
+
+11. テストの実行とカバレッジ確認
+    以下のコマンドを実行することで、全テストのパスとカバレッジ（70%以上）を確認できます。
+
+    ```bash
+    sail test --coverage
+    ```
 
 ## プロジェクト設定
 
