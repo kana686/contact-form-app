@@ -29,10 +29,9 @@ class ContactController extends Controller
     public function confirm(StoreContactRequest $request)
     {
         $validated = $request->validated();
-        $category = Category::find($request->category_id);
-        $tags = Tag::whereIn('id', $request->tag_ids ?? [])->get();
+        $confirmData = $this->contactService->getConfirmData($validated);
 
-        return view('contact.confirm', compact('validated', 'category', 'tags'));
+        return view('contact.confirm', array_merge(['validated' => $validated], $confirmData));
     }
 
     public function store(StoreContactRequest $request)
