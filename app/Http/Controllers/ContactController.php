@@ -51,17 +51,7 @@ class ContactController extends Controller
     {
         $contacts = Contact::with('category')->search($request)->latest()->get();
 
-        $callback = function () use ($contacts) {
-            $file = fopen('php://output', 'w');
-            fwrite($file, "\xEF\xBB\xBF");
-
-            fputcsv($file, ['ID', '氏名', '性別', 'メールアドレス', '電話番号', '住所', '建物名', 'お問い合わせ項目', 'お問い合わせ内容', '作成日時']);
-
-            foreach ($contacts as $contact) {
-                fputcsv($file, $contact->toCsvRow());
-            }
-            fclose($file);
-        };
+        $callback = $this->contactService->getCsvExportCallback($contacts);
 
         return response()->stream($callback, 200, [
             'Content-Type' => 'text/csv',
