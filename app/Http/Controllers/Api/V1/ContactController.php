@@ -15,34 +15,12 @@ class ContactController extends Controller
 {
     public function index(IndexContactRequest $request): AnonymousResourceCollection
     {
-        $validated = $request->validated();
+        $perPage = $request->input('per_page', 20);
 
-        $query = Contact::with(['category', 'tags']);
-
-        if (! empty($validated['keyword'])) {
-            $keyword = $validated['keyword'];
-            $query->where(function ($q) use ($keyword) {
-                $q->where('first_name', 'like', "%{$keyword}%")
-                    ->orWhere('last_name', 'like', "%{$keyword}%")
-                    ->orWhere('email', 'like', "%{$keyword}%");
-            });
-        }
-
-        if (! empty($validated['gender'])) {
-            $query->where('gender', $validated['gender']);
-        }
-
-        if (! empty($validated['category_id'])) {
-            $query->where('category_id', $validated['category_id']);
-        }
-
-        if (! empty($validated['date'])) {
-            $query->whereDate('created_at', $validated['date']);
-        }
-
-        $perPage = $validated['per_page'] ?? 20;
-
-        $contacts = $query->latest()->paginate($perPage);
+        $contacts = Contact::with(['category', 'tags'])
+            ->search($request)
+            ->latest()
+            ->paginate($perPage);
 
         return ContactResource::collection($contacts);
     }
@@ -92,5 +70,52 @@ class ContactController extends Controller
         $contact->delete();
 
         return response()->json(null, 204);
+    }
+
+    public function export(ExportContactRequest $request)
+    {
+        $contacts = Contact::with(['category', 'tags'])
+            ->search($request)
+            ->latest()
+            ->get();
+
+        $callback = function () use ($contacts) {
+            $file = fopen('php://output', 'w');
+
+            fwrite($file, "\xEF\xBB\xBF");
+
+            fputcsv($file, ['ID', '氏名', '性別', 'メールアドレス', '電話番号', '住所', '建物名', 'お問い合わせ項目', 'お問い合わせ内容', '作成日時']);
+
+            foreach ($contacts as $contact) {
+                fputcsv($file, [
+                    $contact->id,
+                    $contact->last_name.' '.$contact->first_name,
+                    $this->transformGender($contact->gender),
+                    $contact->email,
+                    $contact->tel,
+                    $contact->address,
+                    $contact->building,
+                    $contact->category->content ?? '',
+                    $contact->detail,
+                    $contact->created_at->format('Y-m-d H:i'),
+                ]);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="contacts_'.now()->format('YmdHis').'.csv"',
+        ]);
+    }
+
+    private function transformGender($gender)
+    {
+        return match ((int) $gender) {
+            1 => '男性',
+            2 => '女性',
+            3 => 'その他',
+            default => '',
+        };
     }
 }
