@@ -86,15 +86,12 @@ class ContactTest extends TestCase
             'category_id' => $category->id,
         ])->toArray();
 
-        // POST送信
         $response = $this->post('/contacts', $data);
 
-        // DBに保存されたか確認
         $this->assertDatabaseHas('contacts', [
             'email' => $data['email'],
         ]);
 
-        // サンクページへのリダイレクト確認
         $response->assertRedirect('/thanks');
     }
 
@@ -142,7 +139,7 @@ class ContactTest extends TestCase
         ]);
     }
 
-    // 要件：POST /contacts/confirm でバリデーション通過時にお問い合わせフォーム確認ページが表示され、
+    // POST /contacts/confirm でバリデーション通過時にお問い合わせフォーム確認ページが表示され、
     // 入力内容（氏名・メール・カテゴリ名等）が画面に表示されること。
     public function test_contact_confirm_page_displays_correctly(): void
     {
@@ -160,8 +157,44 @@ class ContactTest extends TestCase
         $response->assertSee($category->content);
     }
 
+    // お問い合わせフォーム確認ページ表示と送信のテスト
+    public function test_contact_form_flow(): void
+    {
+        $category = Category::first();
+
+        $formData = [
+            'first_name' => 'テスト',
+            'last_name' => '太郎',
+            'gender' => '1',
+            'email' => 'test@example.com',
+            'tel' => '09012345678',
+            'address' => '東京都新宿区',
+            'category_id' => $category->id,
+            'detail' => 'お問い合わせ内容のテストです。',
+        ];
+
+        $response = $this->post('/contacts/confirm', $formData);
+        $response->assertStatus(200);
+        $response->assertSee('test@example.com');
+
+        // 2. お問い合わせ送信（正常系）
+        $response = $this->post('/contacts', array_merge($formData, ['tag_ids' => [1, 2]]));
+        $response->assertRedirect('/thanks');
+
+        $this->assertDatabaseHas('contacts', ['email' => 'test@example.com']);
+
+        $this->assertDatabaseHas('contact_tag', ['tag_id' => 1]);
+
+        // 3. バリデーションエラー
+        $response = $this->post('/contacts/confirm', [
+            'first_name' => '',
+            'email' => 'invalid-email',
+        ]);
+        $response->assertSessionHasErrors(['first_name', 'email']);
+    }
+
     // --- エクスポート ---
-    // 要件：ログイン済み管理者がフィルタ条件付きでCSVをDLでき、無指定時は新着順で出力されること。
+    // ログイン済み管理者がフィルタ条件付きでCSVをDLでき、無指定時は新着順で出力されること。
     public function test_admin_can_download_csv(): void
     {
         $user = User::first();
