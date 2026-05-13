@@ -7,9 +7,17 @@ use App\Http\Requests\StoreContactRequest;
 use App\Models\Category;
 use App\Models\Contact;
 use App\Models\Tag;
+use App\Services\ContactService;
 
 class ContactController extends Controller
 {
+    protected $contactService;
+
+    public function __construct(ContactService $contactService)
+    {
+        $this->contactService = $contactService;
+    }
+
     public function index()
     {
         $categories = Category::all();
@@ -30,11 +38,7 @@ class ContactController extends Controller
     public function store(StoreContactRequest $request)
     {
         $validated = $request->validated();
-        $contact = Contact::create($validated);
-
-        if ($request->has('tag_ids')) {
-            $contact->tags()->attach($request->tag_ids);
-        }
+        $this->contactService->storeContact($validated);
 
         return redirect()->route('contact.thanks');
     }
