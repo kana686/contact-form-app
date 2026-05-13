@@ -3,22 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\IndexContactRequest;
-use App\Models\Category;
 use App\Models\Contact;
-use App\Models\Tag;
+use App\Services\ContactService;
 
 class AdminController extends Controller
 {
+    protected $contactService;
+
+    public function __construct(ContactService $contactService)
+    {
+        $this->contactService = $contactService;
+    }
+
     public function index(IndexContactRequest $request)
     {
-        $categories = Category::all();
-        $tags = Tag::all();
+        $data = $this->contactService->getAdminIndexData($request);
 
-        $contacts = Contact::with(['category', 'tags'])
-            ->search($request)
-            ->paginate(7);
-
-        return view('admin.index', compact('categories', 'contacts', 'tags'));
+        return view('admin.index', $data);
     }
 
     public function show(Contact $contact)

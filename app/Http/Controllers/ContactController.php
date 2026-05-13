@@ -4,37 +4,37 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ExportContactRequest;
 use App\Http\Requests\StoreContactRequest;
-use App\Models\Category;
 use App\Models\Contact;
-use App\Models\Tag;
+use App\Services\ContactService;
 
 class ContactController extends Controller
 {
+    protected $contactService;
+
+    public function __construct(ContactService $contactService)
+    {
+        $this->contactService = $contactService;
+    }
+
     public function index()
     {
-        $categories = Category::all();
-        $tags = Tag::all();
+        $formData = $this->contactService->getFormData();
 
-        return view('contact.index', compact('categories', 'tags'));
+        return view('contact.index', $formData);
     }
 
     public function confirm(StoreContactRequest $request)
     {
         $validated = $request->validated();
-        $category = Category::find($request->category_id);
-        $tags = Tag::whereIn('id', $request->tag_ids ?? [])->get();
+        $confirmData = $this->contactService->getConfirmData($validated);
 
-        return view('contact.confirm', compact('validated', 'category', 'tags'));
+        return view('contact.confirm', array_merge(['validated' => $validated], $confirmData));
     }
 
     public function store(StoreContactRequest $request)
     {
         $validated = $request->validated();
-        $contact = Contact::create($validated);
-
-        if ($request->has('tag_ids')) {
-            $contact->tags()->attach($request->tag_ids);
-        }
+        $this->contactService->storeContact($validated);
 
         return redirect()->route('contact.thanks');
     }
@@ -48,17 +48,7 @@ class ContactController extends Controller
     {
         $contacts = Contact::with('category')->search($request)->latest()->get();
 
-        $callback = function () use ($contacts) {
-            $file = fopen('php://output', 'w');
-            fwrite($file, "\xEF\xBB\xBF");
-
-            fputcsv($file, ['ID', '氏名', '性別', 'メールアドレス', '電話番号', '住所', '建物名', 'お問い合わせ項目', 'お問い合わせ内容', '作成日時']);
-
-            foreach ($contacts as $contact) {
-                fputcsv($file, $contact->toCsvRow());
-            }
-            fclose($file);
-        };
+        $callback = $this->contactService->getCsvExportCallback($contacts);
 
         return response()->stream($callback, 200, [
             'Content-Type' => 'text/csv',
