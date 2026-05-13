@@ -8,32 +8,29 @@ use App\Http\Requests\Api\V1\StoreContactRequest;
 use App\Http\Requests\Api\V1\UpdateContactRequest;
 use App\Http\Resources\Api\V1\ContactResource;
 use App\Models\Contact;
+use App\Services\ContactService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ContactController extends Controller
 {
+    protected $contactService;
+
+    public function __construct(ContactService $contactService)
+    {
+        $this->contactService = $contactService;
+    }
+
     public function index(IndexContactRequest $request): AnonymousResourceCollection
     {
-        $perPage = $request->input('per_page', 20);
+        $data = $this->contactService->getAdminIndexData($request, $request->input('per_page', 20));
 
-        $contacts = Contact::with(['category', 'tags'])
-            ->search($request)
-            ->latest()
-            ->paginate($perPage);
-
-        return ContactResource::collection($contacts);
+        return ContactResource::collection($data['contacts']);
     }
 
     public function store(StoreContactRequest $request): JsonResponse
     {
-        $validated = $request->validated();
-
-        $contact = Contact::create($validated);
-
-        if (! empty($validated['tag_ids'])) {
-            $contact->tags()->attach($validated['tag_ids']);
-        }
+        $contact = $this->contactService->storeContact($request->validated());
 
         $contact->load(['category', 'tags']);
 
@@ -74,34 +71,9 @@ class ContactController extends Controller
 
     public function export(ExportContactRequest $request)
     {
-        $contacts = Contact::with(['category', 'tags'])
-            ->search($request)
-            ->latest()
-            ->get();
+        $contacts = Contact::with(['category', 'tags'])->search($request)->latest()->get();
 
-        $callback = function () use ($contacts) {
-            $file = fopen('php://output', 'w');
-
-            fwrite($file, "\xEF\xBB\xBF");
-
-            fputcsv($file, ['ID', '氏名', '性別', 'メールアドレス', '電話番号', '住所', '建物名', 'お問い合わせ項目', 'お問い合わせ内容', '作成日時']);
-
-            foreach ($contacts as $contact) {
-                fputcsv($file, [
-                    $contact->id,
-                    $contact->last_name.' '.$contact->first_name,
-                    $this->transformGender($contact->gender),
-                    $contact->email,
-                    $contact->tel,
-                    $contact->address,
-                    $contact->building,
-                    $contact->category->content ?? '',
-                    $contact->detail,
-                    $contact->created_at->format('Y-m-d H:i'),
-                ]);
-            }
-            fclose($file);
-        };
+        $callback = $this->contactService->getCsvExportCallback($contacts);
 
         return response()->stream($callback, 200, [
             'Content-Type' => 'text/csv',
