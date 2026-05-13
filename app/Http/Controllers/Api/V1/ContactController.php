@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\ExportContactRequest;
 use App\Http\Requests\Api\V1\IndexContactRequest;
 use App\Http\Requests\Api\V1\StoreContactRequest;
 use App\Http\Requests\Api\V1\UpdateContactRequest;
@@ -14,12 +15,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ContactController extends Controller
 {
-    protected $contactService;
-
-    public function __construct(ContactService $contactService)
-    {
-        $this->contactService = $contactService;
-    }
+    public function __construct(protected ContactService $contactService) {}
 
     public function index(IndexContactRequest $request): AnonymousResourceCollection
     {
@@ -30,9 +26,8 @@ class ContactController extends Controller
 
     public function store(StoreContactRequest $request): JsonResponse
     {
-        $contact = $this->contactService->storeContact($request->validated());
-
-        $contact->load(['category', 'tags']);
+        $contact = $this->contactService->storeContact($request->validated())
+            ->load(['category', 'tags']);
 
         return (new ContactResource($contact))
             ->additional(['status' => 201])
@@ -42,52 +37,30 @@ class ContactController extends Controller
 
     public function show(Contact $contact): ContactResource
     {
-        $contact->load(['category', 'tags']);
-
-        return new ContactResource($contact);
+        return new ContactResource($contact->load(['category', 'tags']));
     }
 
     public function update(UpdateContactRequest $request, Contact $contact): ContactResource
     {
-        $validated = $request->validated();
+        $this->contactService->updateContact($contact, $request->validated());
 
-        $contact->update($validated);
-
-        if (isset($validated['tag_ids'])) {
-            $contact->tags()->sync($validated['tag_ids']);
-        }
-
-        $contact->load(['category', 'tags']);
-
-        return new ContactResource($contact);
+        return new ContactResource($contact->load(['category', 'tags']));
     }
 
     public function destroy(Contact $contact): JsonResponse
     {
-        $contact->delete();
-
-        return response()->json(null, 204);
+        return response()->json($contact->delete(), 204);
     }
 
     public function export(ExportContactRequest $request)
     {
-        $contacts = Contact::with(['category', 'tags'])->search($request)->latest()->get();
-
-        $callback = $this->contactService->getCsvExportCallback($contacts);
+        $callback = $this->contactService->getCsvExportCallback(
+            Contact::with(['category', 'tags'])->search($request)->latest()->get()
+        );
 
         return response()->stream($callback, 200, [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => 'attachment; filename="contacts_'.now()->format('YmdHis').'.csv"',
         ]);
-    }
-
-    private function transformGender($gender)
-    {
-        return match ((int) $gender) {
-            1 => '男性',
-            2 => '女性',
-            3 => 'その他',
-            default => '',
-        };
     }
 }

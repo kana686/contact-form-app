@@ -14,7 +14,12 @@ class ContactResource extends JsonResource
             'category' => new CategoryResource($this->whenLoaded('category')),
             'first_name' => $this->first_name,
             'last_name' => $this->last_name,
-            'gender' => $this->gender,
+            'gender' => match ((int) $this->gender) {
+                1 => '男性',
+                2 => '女性',
+                3 => 'その他',
+                default => '',
+            },
             'email' => $this->email,
             'tel' => $this->tel,
             'address' => $this->address,

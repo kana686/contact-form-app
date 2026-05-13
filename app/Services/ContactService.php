@@ -65,4 +65,15 @@ class ContactService
             'tags' => Tag::all(),
         ];
     }
+
+    public function updateContact(Contact $contact, array $data): Contact
+    {
+        $contact->update($data);
+
+        if (isset($data['tag_ids'])) {
+            $contact->tags()->sync($data['tag_ids']);
+        }
+
+        return $contact;
+    }
 }
