@@ -55,11 +55,11 @@
 
 ## 環境構築手順
 
-1. Laravelプロジェクトの作成（Laravel 10.x）
+1. Laravelプロジェクトの作成（Laravel 13.x）
    注意: curl -s "https://laravel.build/..." は最新版のLaravelをインストールするため、今回は使用しません。
 
-    以下のDockerコマンドを実行して、Laravel 10.xを明示的に指定してプロジェクトを作成します。
-    - **Laravel 10.x を指定してプロジェクトを作成**
+    以下のDockerコマンドを実行して、Laravel 13.xを明示的に指定してプロジェクトを作成します。
+    - **Laravel 13.x を指定してプロジェクトを作成**
 
     ```bash
     docker run --rm \
@@ -67,8 +67,8 @@
         -v "$(pwd):/var/www/html" \
         -w /var/www/html \
         -e COMPOSER_CACHE_DIR=/tmp/composer_cache \
-        laravelsail/php82-composer:latest \
-        composer create-project laravel/laravel:^10.0
+        laravelsail/php85-composer:latest \
+        composer create-project laravel/laravel:^13.0
     ```
 
 2. Laravel Sailのインストール
@@ -84,7 +84,7 @@
         -v "$(pwd):/var/www/html" \
         -w /var/www/html \
         -e COMPOSER_CACHE_DIR=/tmp/composer_cache \
-        laravelsail/php82-composer:latest \
+        laravelsail/php85-composer:latest \
         composer require laravel/sail --dev
     ```
 
@@ -96,7 +96,7 @@
         -v "$(pwd):/var/www/html" \
         -w /var/www/html \
         -e COMPOSER_CACHE_DIR=/tmp/composer_cache \
-        laravelsail/php82-composer:latest \
+        laravelsail/php85-composer:latest \
         php artisan sail:install --with=mysql
     ```
 
@@ -288,7 +288,7 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
-        <env name="TELESCOPE_ENABLED" value="false"/>cd
+        <env name="TELESCOPE_ENABLED" value="false"/>
     </php>
     ```
 
@@ -309,7 +309,7 @@
 
 ## 使用技術
 
-- **PHP 8.2 / Laravel 10.x**: メインの開発言語とフレームワーク
+- **PHP 8.5 / Laravel 13**: メインの開発言語とフレームワーク
 - **Laravel Service Layer**:WEB・API間でのビジネスロジック共通化
 - **Laravel Fortify**: バックエンドの認証ロジック（登録・ログイン・ログアウト）を担当
 - **Laravel Lang**: エラーメッセージやバリデーション項目の日本語化対応
@@ -329,6 +329,12 @@
 | POST         | /api/v1/contacts           | お問い合わせ新規作成                           | 不要 |
 | PUT          | /api/v1/contacts/{contact} | お問い合わせ更新                               | 不要 |
 | DELETE       | /api/v1/contacts/{contact} | お問い合わせ削除                               | 不要 |
+
+## 懸念点・今後の改善点
+
+- **認証・権限管理**: 機能実装確認フェーズの構成をベースとしているため、新規登録（/register）後にそのまま管理画面（/admin）へ遷移できる簡易的な仕様になっている。一般公開や本番運用を行う場合は、新規登録の制限や管理者ロール・権限チェックの導入が必要。
+
+- **開発用サービス・環境設定**: docker-compose.yml に phpmyadmin などの開発・検証向け定義が含まれているため、本番環境へ展開する際はサービス構成や公開範囲・アクセス制御を見直す必要がある。
 
 **開発環境URL**: http://localhost
 
