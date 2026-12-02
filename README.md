@@ -99,7 +99,7 @@
     -v "$(pwd):/var/www/html" \
     -w /var/www/html \
     -e COMPOSER_CACHE_DIR=/tmp/composer_cache \
-    laravelsail/php85-composer:latest \
+    composer:latest \
     composer install --ignore-platform-reqs
     ```
 
@@ -121,6 +121,8 @@
     echo "alias sail='[ -f sail ] && bash sail || bash vendor/bin/sail'" >> ~/.bashrc
     source ~/.bashrc
     ```
+
+    ※エイリアスを設定しない場合は、`sail` の代わりに `./vendor/bin/sail` をそのまま実行してください。
 
     ※`exec $SHELL` を使った場合、カレントディレクトリがホーム（`~`）に戻ることがあるため、必要に応じて `cd [任意のディレクトリ名]` でプロジェクトディレクトリに戻ってください。
 
