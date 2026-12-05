@@ -62,7 +62,60 @@
 
 ## ER図
 
-![ER図](docs/images/er-diagram.png)
+```mermaid
+erDiagram
+    categories ||--o{ contacts : "has"
+    contacts ||--o{ contact_tag : "has"
+    tags ||--o{ contact_tag : "has"
+
+    categories {
+        bigint id PK
+        varchar content
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    contacts {
+        bigint id PK
+        bigint category_id FK
+        varchar first_name
+        varchar last_name
+        tinyint gender
+        varchar email
+        varchar tel
+        varchar address
+        varchar building
+        varchar detail
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    contact_tag {
+        bigint id PK
+        bigint contact_id FK
+        bigint tag_id FK
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    tags {
+        bigint id PK
+        varchar name
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    users {
+        bigint id PK
+        varchar name
+        varchar email
+        timestamp email_verified_at
+        varchar password
+        varchar remember_token
+        timestamp created_at
+        timestamp updated_at
+    }
+```
 
 ## 環境構築手順
 
@@ -204,6 +257,8 @@
 - **認証・権限管理**: 機能実装確認フェーズの構成をベースとしているため、新規登録（`/register`）後にそのまま管理画面（`/admin`）へ遷移できる簡易的な仕様になっている。一般公開や本番運用を行う場合は、新規登録の制限や管理者ロール・権限チェックの導入が必要と考える。
 
 - **開発用サービス・環境設定**: `compose.yaml`に phpmyadmin などの開発・検証向け定義が含まれているため、本番環境へ展開する際はサービス構成や公開範囲・アクセス制御を見直す必要がある。
+
+- **テストの拡充**: 現状は機能テスト（Feature テスト）や基本フローの確認が中心となっているため、モデル単体テスト（Unit テスト）や異常系・境界値・API 系のテストケースを追加し、仕様変更やリファクタリング時の回帰確認をより強化する余地がある。
 
 **開発環境URL**: http://localhost
 
