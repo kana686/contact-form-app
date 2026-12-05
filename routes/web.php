@@ -9,8 +9,8 @@ Route::get('/', [ContactController::class, 'index'])->name('contact.index');
 Route::get('/thanks', [ContactController::class, 'thanks'])->name('contact.thanks');
 
 Route::prefix('contacts')->name('contact.')->group(function () {
-    Route::post('/confirm', [ContactController::class, 'confirm'])->name('contact.confirm');
-    Route::post('/', [ContactController::class, 'store'])->name('contact.store');
+    Route::post('/confirm', [ContactController::class, 'confirm'])->name('confirm');
+    Route::post('/', [ContactController::class, 'store'])->name('store');
 
     Route::get('/export', [ContactController::class, 'export'])->name('export')->middleware('auth');
 });
